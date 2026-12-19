@@ -58,8 +58,30 @@ jobs:
       - name: Ejecutar pruebas matemáticas
         run: python -m unittest discover -s tests -v
 
+      - name: Configurar Git para descargas grandes
+        run: |
+          git config --global http.version HTTP/1.1
+          git config --global http.lowSpeedLimit 0
+          git config --global http.lowSpeedTime 999999
+          git config --global core.compression 0
+
       - name: Compilar APK de depuración
-        run: buildozer android debug
+        shell: bash
+        run: |
+          set +e
+          for intento in 1 2 3 4; do
+            echo "Intento de compilación $intento de 4"
+            buildozer android debug
+            resultado=$?
+            if [ "$resultado" -eq 0 ]; then
+              exit 0
+            fi
+            if [ "$intento" -lt 4 ]; then
+              echo "La compilación falló; se reintentará aprovechando las descargas ya completadas."
+              sleep 20
+            fi
+          done
+          exit "$resultado"
 
       - name: Guardar APK como artefacto
         uses: actions/upload-artifact@v4
