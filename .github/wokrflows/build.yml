@@ -1,3 +1,4 @@
+
 name: Compilar APK Android
 
 on:
@@ -14,7 +15,7 @@ jobs:
     timeout-minutes: 90
 
     steps:
-      - name: Descargar repositorio
+      - name: Descargar el repositorio
         uses: actions/checkout@v4
 
       - name: Preparar Python
@@ -28,7 +29,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Instalar dependencias
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar herramientas Android estables
+        run: |
+          mkdir -p "$ANDROID_HOME/tools/bin"
+          ln -sf "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "$ANDROID_HOME/tools/bin/sdkmanager"
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+
+      - name: Instalar dependencias Linux
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -37,10 +48,10 @@ jobs:
             zlib1g-dev libncurses5-dev libncursesw5-dev \
             libtinfo6 cmake libffi-dev libssl-dev libltdl-dev
 
-      - name: Instalar Buildozer y herramientas compatibles
+      - name: Instalar Buildozer
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "buildozer==1.5.0" "python-for-android==2024.1.21" "Cython==0.29.36" "setuptools<70"
+          python -m pip install "buildozer==1.5.0" "Cython==0.29.36" "setuptools<70"
           buildozer --version
 
       - name: Compilar APK
@@ -50,9 +61,8 @@ jobs:
       - name: Mostrar registros si falla
         if: failure()
         run: |
-          echo "===== REGISTROS DE COMPILACION ====="
-          find .buildozer -type f \( -name "*.log" -o -name "build.log" \) -print
-          find .buildozer -type f \( -name "*.log" -o -name "build.log" \) -exec tail -n 200 {} \; || true
+          find .buildozer -type f -name "*.log" -print
+          find .buildozer -type f -name "*.log" -exec tail -n 150 {} \; || true
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
@@ -62,12 +72,3 @@ jobs:
           path: bin/*.apk
           if-no-files-found: error
           retention-days: 14
-
-      - name: Guardar registros de error
-        uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: registros-compilacion
-          path: .buildozer/**/*.log
-          if-no-files-found: warn
-          retention-days: 7
