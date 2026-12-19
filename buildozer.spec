@@ -1,5 +1,4 @@
-
-[app]
+﻿[app]
 title = Calculadora
 package.name = calculadora
 package.domain = ec.neidelin
