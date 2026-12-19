@@ -18,6 +18,7 @@ android.ndk = 25b
 android.minapi = 23
 android.api = 33
 android.accept_sdk_license = True
+android.skip_update = True
 android.allow_backup = True
 android.gradle_dependencies =
 
