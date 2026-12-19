@@ -1,3 +1,4 @@
+
 [app]
 title = Calculadora
 package.name = calculadora
@@ -17,8 +18,9 @@ android.archs = arm64-v8a, armeabi-v7a
 android.ndk = 25b
 android.minapi = 23
 android.api = 33
+android.sdk_path = /usr/local/lib/android/sdk
+android.skip_update = True
 android.accept_sdk_license = True
-android.skip_update = False
 android.allow_backup = True
 android.gradle_dependencies =
 
@@ -26,3 +28,4 @@ android.gradle_dependencies =
 [buildozer]
 log_level = 2
 warn_on_root = 1
+
