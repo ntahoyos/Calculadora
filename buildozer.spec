@@ -24,6 +24,8 @@ android.accept_sdk_license = True
 android.allow_backup = True
 android.gradle_dependencies =
 
+p4a.branch = master
+
 # Buildozer
 [buildozer]
 log_level = 2
